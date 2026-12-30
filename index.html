@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Твой ход">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14201d">
+<title>Твой ход</title>
+<style>
+:root{--bg:#14201d;--card:#1d2d28;--card2:#273a34;--line:#33493f;--text:#e2eae3;--mute:#9bb0a5;--acc:#e9b44c;--onacc:#231a05;--you:#f2b29a;--bad:#ff9b8a;--good:#9fd8a4;--fs:18px;--vh:100dvh;
+ --serif:ui-serif,"New York",Georgia,"Noto Serif",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme=paper]{--bg:#e9ece4;--card:#f7f8f3;--card2:#dbe1d6;--line:#c0cabd;--text:#1c2822;--mute:#54655b;--acc:#8a5a00;--onacc:#fff;--you:#9a3d20;--bad:#a92c18;--good:#256b31}
+[data-theme=black]{--bg:#000;--card:#121816;--card2:#1d2622;--line:#2a3631;--text:#d5ddd7;--mute:#8b9d94}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+#app{position:fixed;top:0;left:0;right:0;height:var(--vh);display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:4px;padding:6px 8px;min-height:56px;flex:none}
+header h1{font:600 18px/1.2 var(--sans);margin:0;flex:1;min-width:0;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic:active,.row:active{background:var(--card2)}
+.btn{display:block;width:100%;min-height:50px;padding:12px 16px;border-radius:14px;background:var(--card2);font-weight:600;text-align:center;margin-top:10px}
+.btn.p{background:var(--acc);color:var(--onacc)}
+.btn.d{color:var(--bad)}
+.big{font:600 30px/1.15 var(--serif);margin:12px 0 8px;text-wrap:balance}
+.mute{color:var(--mute);font-size:15px}
+p{margin:0 0 12px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
+.card b{display:block;font:600 19px/1.25 var(--serif);margin-bottom:4px}
+.card span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:15px}
+.card.full span{display:block}
+label{display:block;margin-top:18px;font-weight:600;font-size:15px}
+label small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+input,textarea,select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:16px/1.45 var(--sans)}
+textarea{resize:vertical;min-height:92px}
+::placeholder{color:var(--mute);opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-size:15px;text-align:left}
+.chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;margin-top:8px}
+.seg button{flex:1;min-height:42px;border-radius:10px;font-size:15px;padding:4px}
+.seg .on{background:var(--card2);font-weight:600}
+.lh{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-top:14px}
+.lh label{margin:0}.lh button{min-height:44px;color:var(--acc);font-size:15px;padding:0 4px;flex:none}
+.gm{font:var(--fs)/1.62 var(--serif);margin:4px 0 22px;overflow-wrap:anywhere}
+.gm p{margin:0 0 .85em}
+.you{margin:0 0 18px 32px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--card);color:var(--you);font-size:calc(var(--fs) - 1px);white-space:pre-wrap;overflow-wrap:anywhere}
+.roll{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.roll b{color:var(--text)}.roll .g{color:var(--good)}.roll .r{color:var(--bad)}
+.note{font:14px/1.4 var(--sans);color:var(--mute)}
+.wait{color:var(--mute);font-style:italic;animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.wait{animation:none}}
+footer{flex:none;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.kb footer{padding-bottom:8px}
+.bar{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.bar button{min-height:44px;padding:0 12px;border-radius:12px;font-size:14px;color:var(--mute)}
+.bar .mode{background:var(--card);color:var(--text);margin-right:auto;font-variant-numeric:tabular-nums}
+.send{display:flex;gap:8px;align-items:flex-end}
+.send textarea{margin:0;min-height:48px;max-height:32vh;resize:none;border-radius:16px}
+.send .go{width:48px;height:48px;border-radius:16px;background:var(--acc);color:var(--onacc)}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:86dvh;overflow-y:auto;border-radius:22px 22px 0 0;background:var(--card);color:var(--text)}
+dialog::backdrop{background:#0009}
+.sheet{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font:600 22px/1.2 var(--serif);margin:0 0 10px}
+.sheet h3{font:600 15px var(--sans);color:var(--acc);margin:18px 0 6px}
+.sheet input,.sheet textarea{background:var(--bg)}
+.row{display:block;width:100%;text-align:left;min-height:50px;padding:12px 8px;border-radius:12px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px solid var(--line)}
+.kv span:last-child{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:20px}li{margin:4px 0;overflow-wrap:anywhere}
+#toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 64px);max-width:560px;margin:auto;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.s{opacity:1}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* ---------- мелочи ---------- */
+const $=(s,r=document)=>r.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=v=>v==null?'':typeof v==='object'?Object.values(v).filter(x=>typeof x!=='object').join(' — '):String(v);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ls={get(k,d){try{const v=localStorage.getItem('th_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('th_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('th_'+k)}catch{}}};
+let tt;function toast(m,ms=3800){const t=$('#toast');t.textContent=m;t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),ms)}
+const I={back:'<path d="M15 5l-7 7 7 7"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',hero:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',go:'<path d="M12 19V5M6 11l6-6 6 6"/>',stop:'<path d="M7 7h10v10H7z"/>'};
+const ic=(n,act,label,cls='')=>`<button class="ic ${cls}" data-act="${act}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg></button>`;
+
+/* ---------- хранилище ---------- */
+let dbp;const DB=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('tvoy-hod',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+const tx=async(m,f)=>{const d=await DB();return new Promise((ok,no)=>{const t=d.transaction('c',m),q=f(t.objectStore('c'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const cache=new Map();
+async function loadAll(){for(const c of await tx('readonly',s=>s.getAll()))if(!cache.has(c.id))cache.set(c.id,c)}
+async function save(c){c.updated=Date.now();cache.set(c.id,c);try{await tx('readwrite',s=>s.put(clone(c)))}catch(e){toast('Не удалось сохранить на телефон. Сделай экспорт кампании, чтобы не потерять её.',7000)}}
+async function drop(id){cache.delete(id);ls.del('draft_'+id);await tx('readwrite',s=>s.delete(id))}
+
+/* ---------- настройки и модели ---------- */
+const set=Object.assign({key:'',mode:'q',fs:18,theme:'pine',think:'MEDIUM'},ls.get('set',{}));
+const saveSet=()=>ls.set('set',set);
+function applySet(){document.documentElement.dataset.theme=set.theme;document.documentElement.style.setProperty('--fs',set.fs+'px');$('meta[name=theme-color]').content={pine:'#14201d',paper:'#e9ece4',black:'#000000'}[set.theme]||'#14201d'}
+const MODELS=[
+ {n:'Gemini 4 Hydrogen',id:'gemini-4-hydrogen',re:/^gemini-4-hydrogen/,lim:20,t:'q'},
+ {n:'Gemini Helium',id:'gemini-helium',re:/^gemini-(\d+-)?helium/,lim:20,t:'q'},
+ {n:'Gemini 3.8 Flash',id:'gemini-3.8-flash',re:/^gemini-3\.8-flash(?!-lite)/,lim:20,t:'q'},
+ {n:'Gemini 3.6 Flash',id:'gemini-3.6-flash',re:/^gemini-3\.6-flash(?!-lite)/,lim:20,t:'q'},
+ {n:'Gemini 3 Flash',id:'gemini-3-flash-preview',re:/^gemini-3-flash/,lim:20,t:'q'},
+ {n:'3.5 Flash Lite',id:'gemini-3.5-flash-lite',re:/^gemini-3\.5-flash-lite/,lim:500,t:'e'},
+ {n:'3.1 Flash Lite',id:'gemini-3.1-flash-lite',re:/^gemini-3\.1-flash-lite/,lim:500,t:'e'},
+ {n:'Gemma 4 31B',id:'gemma-4-31b-it',re:/^gemma-4-31b/,lim:14400,t:'g'}];
+const known=ls.get('models',null);
+function matchModels(list){const bad=/tts|image|live|audio|embed|transcri|robot|computer|translate/;
+ MODELS.forEach(m=>{const f=list.filter(x=>m.re.test(x)&&!bad.test(x)).sort((a,b)=>a.length-b.length);m.off=!f.length;if(f.length)m.id=f.includes(m.id)?m.id:f[0]})}
+if(known)matchModels(known);
+const laNow=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+const dayKey=()=>{const p=laNow();return p.year+p.month+p.day};
+const resetAt=()=>{const p=laNow();return new Date(Date.now()+(86400-(+p.hour*3600+ +p.minute*60+ +p.second))*1000).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})};
+let use=ls.get('use',null);
+function usage(){const d=dayKey();if(!use||use.d!==d)use={d,n:{},x:{}};return use}
+const saveUse=()=>ls.set('use',use);
+const left=m=>{const u=usage();return m.off||u.x[m.id]?0:Math.max(0,m.lim-(u.n[m.id]||0))};
+const leftT=t=>MODELS.filter(m=>m.t===t).reduce((a,m)=>a+left(m),0);
+const cool={},noThink=ls.get('nothink',{});
+const chain=mode=>{const by=t=>MODELS.filter(m=>m.t===t);return mode==='judge'?by('e'):mode==='q'?[...by('q'),...by('e'),...by('g')]:mode==='e'?[...by('e'),...by('g'),...by('q')]:[...by('e'),...by('q')]};
+
+/* ---------- Gemini ---------- */
+const API='https://generativelanguage.googleapis.com/v1beta/';
+class Stop extends Error{}
+async function checkKey(key){
+ let r;try{r=await fetch(API+'models?pageSize=1000',{headers:{'x-goog-api-key':key}})}catch{throw new Stop('Нет связи с Google. Проверь интернет.')}
+ if(!r.ok)throw new Stop(r.status===400||r.status===401||r.status===403?'Google не принял ключ. Скопируй его ещё раз целиком.':'Google ответил ошибкой '+r.status+'. Попробуй чуть позже.');
+ const j=await r.json(),l=(j.models||[]).filter(m=>(m.supportedGenerationMethods||['generateContent']).includes('generateContent')).map(m=>m.name.replace('models/',''));
+ ls.set('models',l);matchModels(l);if(MODELS.every(m=>m.off))throw new Stop('Ключ рабочий, но подходящих моделей в нём не видно.');return l}
+function trimFor(m,contents){if(m.t!=='g')return contents;let n=0,i=contents.length;while(i>0&&n<14000){i--;n+=contents[i].parts[0].text.length}while(i<contents.length-1&&contents[i].role!=='user')i++;return contents.slice(i)}
+async function gen({mode,system,contents,json,think,onText,signal,onModel}){
+ if(!set.key)throw new Stop('Сначала добавь ключ Gemini в настройках.');
+ let wait=Infinity,last='';
+ for(const m of chain(mode)){
+  if(m.off||usage().x[m.id])continue;
+  if(cool[m.id]>Date.now()){wait=Math.min(wait,cool[m.id]-Date.now());continue}
+  for(let tryN=0;tryN<2;tryN++){
+   const cfg={};if(json)cfg.responseMimeType='application/json';
+   if(m.t!=='g'&&!noThink[m.id])cfg.thinkingConfig={thinkingLevel:m.t==='e'?'LOW':(think||set.think)};
+   const body={contents:trimFor(m,contents),generationConfig:cfg};if(system)body.systemInstruction={parts:[{text:system}]};
+   let r;try{r=await fetch(API+'models/'+encodeURIComponent(m.id)+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':set.key},body:JSON.stringify(body),signal})}
+   catch(e){if(signal?.aborted)throw new Stop('Остановлено.');throw new Stop('Нет связи с Google. Проверь интернет и отправь ещё раз.')}
+   if(!r.ok){
+    const t=await r.text().catch(()=>'');last=r.status+'';
+    if(r.status===429){if(/PerDay|limit: 0\b/i.test(t)){usage().x[m.id]=1;saveUse()}else{const s=+(t.match(/"retryDelay":\s*"([\d.]+)s/)||[])[1]||60;cool[m.id]=Date.now()+s*1000;wait=Math.min(wait,s*1000)}break}
+    if(r.status===400&&/thinking/i.test(t)&&!noThink[m.id]){noThink[m.id]=1;ls.set('nothink',noThink);continue}
+    if(r.status===401||r.status===403||/API_KEY_INVALID|API key not valid/i.test(t))throw new Stop('Google не принял ключ. Проверь его в настройках.');
+    if(r.status===404){m.off=true}
+    break}
+   const u=usage();u.n[m.id]=(u.n[m.id]||0)+1;saveUse();onModel?.(m);
+   let text='',fin='',cut=false;
+   const eat=l=>{if(!l.startsWith('data:'))return;let j;try{j=JSON.parse(l.slice(5))}catch{return}
+    if(j.promptFeedback?.blockReason)fin='SAFETY';const c=j.candidates?.[0];if(!c)return;if(c.finishReason)fin=c.finishReason;
+    for(const p of c.content?.parts||[])if(p.text&&!p.thought)text+=p.text;onText?.(text)};
+   try{const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const{done,value}=await rd.read();buf+=done?dec.decode():dec.decode(value,{stream:true});const L=buf.split(/\r?\n/);buf=L.pop();L.forEach(eat);if(done){eat(buf);break}}
+   }catch{cut=true}
+   if(text.trim()&&(!cut||(!json&&text.length>200)))return{text,model:m.n,cut:cut||fin==='MAX_TOKENS'};
+   if(cut)throw new Stop(signal?.aborted?'Остановлено.':'Связь оборвалась посреди ответа. Отправь ещё раз.');
+   if(/SAFETY|PROHIBITED|BLOCK|RECITATION/.test(fin))throw new Stop('Gemini отказался писать эту сцену. Попробуй сформулировать действие иначе.');
+   last='пустой ответ';break}
+ }
+ if(wait<Infinity)throw new Stop('Слишком часто. Подожди '+Math.ceil(wait/1000)+' с и отправь снова.');
+ if(last&&MODELS.some(m=>left(m)))throw new Stop('Модели Google сейчас не отвечают ('+last+'). Попробуй через минуту.');
+ throw new Stop('Лимиты на сегодня кончились. Обновятся в '+resetAt()+'.')}
+function parseJSON(t){t=t.replace(/```(?:json)?/g,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a<0||b<a)throw 0;return JSON.parse(t.slice(a,b+1))}
+async function askJSON(o){for(let i=0;;i++){const r=await gen({...o,json:true});try{return parseJSON(r.text)}catch{if(i)throw new Stop('Нейронка ответила неразборчиво. Попробуй ещё раз.')}}}
+
+/* ---------- кампания ---------- */
+const RULES=`Герой начинает слабым. Сила растёт только через подготовку, тактику, цену и время, без внезапных скачков.
+У каждой способности есть ограничение или слабость, у каждого врага свои цели и голова на плечах.
+Мир живёт сам: NPC помнят поступки, врут, ошибаются и действуют без героя.
+Поражение и смерть возможны. Последствия не отменяются.
+Не торопи сюжет: одна сцена за раз, конкретные детали вместо пафоса.`;
+const blank=()=>({title:'',genre:'',world:'',hero:'',opening:'',rules:RULES,state:normState({})});
+const list=v=>Array.isArray(v)?v.map(str).filter(Boolean):typeof v==='string'&&v?[v]:[];
+const named=(v,k)=>(Array.isArray(v)?v:[]).map(x=>typeof x==='string'?{name:x,[k]:''}:{name:str(x?.name),[k]:str(x?.[k])}).filter(x=>x.name);
+function normState(s){s=s&&typeof s==='object'?s:{};const st={};
+ if(Array.isArray(s.stats))s.stats.forEach(x=>{if(x?.name)st[str(x.name)]=str(x.value)});else for(const[k,v]of Object.entries(s.stats||{}))st[k]=str(v);
+ return{place:str(s.place),time:str(s.time),condition:str(s.condition),stats:st,skills:list(s.skills),inventory:list(s.inventory),npcs:named(s.npcs,'note'),quests:named(s.quests,'status')}}
+function mergeState(o,p){const n=clone(o);if(!p||typeof p!=='object')return n;
+ for(const k of['place','time','condition'])if(p[k])n[k]=str(p[k]);
+ if(p.stats&&typeof p.stats==='object'){if(Array.isArray(p.stats))Object.assign(n.stats,normState(p).stats);else for(const[k,v]of Object.entries(p.stats))v===null?delete n.stats[k]:n.stats[k]=str(v)}
+ for(const k of['skills','inventory'])if(Array.isArray(p[k]))n[k]=list(p[k]);
+ for(const[k,f]of[['npcs','note'],['quests','status']])for(const x of named(p[k],f)){const e=n[k].find(y=>y.name.toLowerCase()===x.name.toLowerCase());e?(e[f]=x[f]||e[f]):n[k].push(x)}
+ return n}
+function normDraft(d,base=blank()){d=d&&typeof d==='object'?d:{};const o={...base};for(const k of['title','genre','world','hero','opening','rules'])if(d[k])o[k]=Array.isArray(d[k])?d[k].map(str).join('\n'):str(d[k]);if(d.state)o.state=normState(d.state);return o}
+const newCamp=d=>({id:uid(),v:1,created:Date.now(),updated:Date.now(),...normDraft(d),len:'m',hard:'n',dice:true,opts:true,memory:'',facts:[],sumTo:0,log:[],choices:[]});
+function normCamp(c){const n={...newCamp(c)};n.rules=str(c.rules);n.memory=str(c.memory);n.facts=list(c.facts);
+ for(const[k,a]of[['len','sml'],['hard','enh']])if(a.includes(c[k])&&c[k])n[k]=c[k];n.dice=c.dice!==false;n.opts=c.opts!==false;
+ n.log=(Array.isArray(c.log)?c.log:[]).filter(e=>e&&typeof e.text==='string').map(e=>({role:e.role==='gm'?'gm':'user',text:e.text,...(e.hidden?{hidden:true}:{}),...(e.check?{check:{skill:str(e.check.skill),dc:+e.check.dc||0,mod:+e.check.mod||0,d:+e.check.d||0,out:str(e.check.out),ok:!!e.check.ok}}:{}),...(e.model?{model:str(e.model)}:{})}));
+ n.sumTo=Math.min(Math.max(0,c.sumTo|0),n.log.length);n.choices=list(c.choices);return n}
+
+const LEN={s:'80–140 слов',m:'150–280 слов',l:'300–500 слов'},HARD={e:'Мягкая: герою дают шанс, ошибки редко смертельны.',n:'Честная: мир не подыгрывает и не добивает, последствия логичны.',h:'Жестокая: ресурсы скудны, ошибки дорого стоят, смерть близко.'};
+const MARK='@@STATE@@';
+function sysPrompt(c){return`Ты мастер текстовой ролевой игры. Пиши на живом разговорном русском, во втором лице, как хорошее ранобэ: сцена, действие, реплики. Без канцелярита и пересказа того, что игрок уже знает.
+
+ТВЁРДЫЕ ПРАВИЛА
+- Никогда не решай, не говори и не чувствуй за героя сверх того, что написал игрок. Остановись там, где решать ему.
+- Опирайся на состояние, память и историю. Не выдавай герою предметы, навыки и знания, которых там нет. Если игрок заявил невозможное, покажи, почему не вышло.
+- Если к ходу приложен результат проверки, он окончательный. Опиши именно такой исход, не смягчай его и не называй цифры в тексте. Кубики сам не бросай.
+- Длина ответа: ${LEN[c.len]}.
+- Сложность. ${HARD[c.hard]}
+
+ПРАВИЛА ЭТОЙ КАМПАНИИ
+${c.rules||'нет особых'}
+
+МИР${c.genre?' ('+c.genre+')':''}
+${c.world}
+
+ГЕРОЙ
+${c.hero}
+
+ТЕКУЩЕЕ СОСТОЯНИЕ
+${JSON.stringify(c.state)}
+
+ПАМЯТЬ О ПРОШЛОМ
+${c.memory||'пока пусто'}
+${c.facts.length?'Недавние факты:\n- '+c.facts.join('\n- '):''}
+
+ФОРМАТ ОТВЕТА
+Сначала только текст сцены. Потом с новой строки ${MARK} и один JSON-объект без пояснений. Включай лишь то, что изменилось:
+{"place":"","time":"","condition":"состояние героя","stats":{"Здоровье":"14/20"},"skills":["полный список"],"inventory":["полный список"],"npcs":[{"name":"","note":"кто это и отношение к герою"}],"quests":[{"name":"","status":""}],"facts":["важное, что нельзя забыть"]${c.opts?',"choices":["2–4 разных варианта действий, до 8 слов"]':''}}
+${c.opts?'choices нужны всегда. ':''}Не раскрывай в JSON тайн, которых герой не знает: игрок его видит.`}
+const checkLine=k=>k?`\n[Проверка «${k.skill}»: ${k.out}]`:'';
+function contentsOf(c){const L=c.log.slice(c.sumTo).map(e=>({role:e.role==='gm'?'model':'user',parts:[{text:e.text+checkLine(e.check)}]}));
+ if(L[0]?.role==='model')L.unshift({role:'user',parts:[{text:'(продолжаем игру)'}]});
+ const z=L[L.length-1];if(z?.role==='user')z.parts[0].text+=`\n\n(Не забудь после сцены ${MARK} и JSON.)`;return L}
+const visible=t=>{const i=t.indexOf('@@');return(i<0?t:t.slice(0,i)).trimEnd()};
+const d20=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967280);return a[0]%20+1};
+async function judge(c,text,signal){
+ const lastGm=[...c.log].reverse().find(e=>e.role==='gm')?.text||'';
+ const j=await askJSON({mode:'judge',signal,system:'Ты судья ролевой игры. Реши, нужна ли проверка кубиком d20 для действия игрока. Нужна, только если исход неясен и провал имеет цену. Разговоры, осмотр и простые дела без проверки. Сложность dc: 8 легко, 12 средне, 16 трудно, 20 почти невозможно. mod от -5 до 5: по навыкам, состоянию, снаряжению и подготовке героя. Ответь JSON: {"need":true,"skill":"что проверяем, 1–3 слова","dc":12,"mod":0}',
+  contents:[{role:'user',parts:[{text:`Сложность игры: ${HARD[c.hard]}\nГерой: ${c.hero}\nСостояние: ${JSON.stringify(c.state)}\n\nСцена:\n${lastGm.slice(-3000)}\n\nДействие игрока:\n${text}`}]}]});
+ if(j.need!==true)return null;
+ const cl=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):d;
+ const dc=cl(j.dc,5,25,12),mod=cl(j.mod,-5,5,0),d=d20(),s=d+mod;
+ const out=d===20?'критический успех':d===1?'критический провал':s>=dc?'успех':s>=dc-3?'частичный успех с ценой':'провал';
+ return{skill:str(j.skill)||'Удача',dc,mod,d,out,ok:d!==1&&(d===20||s>=dc-3)}}
+
+let cur=null,busy=null;
+const parts=c=>({log:c.log.slice(),state:clone(c.state),memory:c.memory,facts:c.facts.slice(),sumTo:c.sumTo,choices:c.choices.slice()});
+async function turn(c,{text,hidden,check,again}){
+ if(busy)return;if(!set.key){toast('Сначала добавь ключ Gemini.');return go('settings')}
+ const backup=parts(c),ac=new AbortController();busy={ac,c,text:'',stage:'Мастер думает…'};
+ if(again){const u=c.log[c.log.length-2];c.log=c.log.slice(0,-2);if(u.prev)Object.assign(c,clone(u.prev));text=u.text;hidden=u.hidden;check=u.check}
+ const prev={state:clone(c.state),memory:c.memory,facts:c.facts.slice(),sumTo:c.sumTo,choices:c.choices.slice()};
+ const e={role:'user',text,prev,...(hidden?{hidden:true}:{}),...(check?{check}:{})};
+ c.log=[...c.log,e];c.choices=[];drawGame(true);
+ try{
+  if(c.dice&&!hidden&&!check&&!again){stage('Судья смотрит, нужен ли бросок…');
+   try{const k=await judge({...c,log:c.log.slice(0,-1)},text,ac.signal);if(k){e.check=k;drawGame(true)}}catch(x){if(ac.signal.aborted)throw x;toast('Бросок пропущен: судья не ответил.')}
+   stage('Мастер думает…')}
+  const r=await gen({mode:set.mode,system:sysPrompt(c),contents:contentsOf(c),signal:ac.signal,onText:t=>stream(visible(t)),onModel:()=>drawMode()});
+  const vis=visible(r.text);if(!vis)throw new Stop('Мастер прислал пустую сцену. Отправь ещё раз.');
+  let p=null;const i=r.text.indexOf('@@');if(i>=0)try{p=parseJSON(r.text.slice(i))}catch{}
+  c.state=mergeState(c.state,p);if(p){c.facts=[...c.facts,...list(p.facts)].slice(-60);c.choices=c.opts?list(p.choices).slice(0,4):[]}
+  c.log=[...c.log,{role:'gm',text:vis,model:r.model,...(r.cut?{cut:true}:{})}];
+  c.log.slice(0,-60).forEach(x=>delete x.prev);
+  busy=null;ls.del('draft_'+c.id);await save(c);if(cur===c&&view==='game')drawGame('new');compress(c);
+ }catch(x){busy=null;Object.assign(c,backup);if(!again&&!hidden&&!ls.get('draft_'+c.id,''))ls.set('draft_'+c.id,text);if(cur===c&&view==='game')drawGame(true);fail(x)}}
+function fail(x){if(!(x instanceof Stop))console.error(x);toast(x instanceof Stop?x.message:'Что-то сломалось: '+(x?.message||x),6000)}
+const stage=t=>{if(busy){busy.stage=t;const w=$('.wait');if(w)w.textContent=t}};
+function stream(t){if(!busy||cur!==busy.c||view!=='game')return;busy.text=t;const l=$('#live');if(l&&t)l.innerHTML=md(t)}
+
+let packing=false;
+async function compress(c,force){
+ const len=a=>a.reduce((s,e)=>s+e.text.length,0),from=c.sumTo;
+ if(packing||(!force&&len(c.log.slice(from))<60000))return;
+ let cut=c.log.length,n=0;while(cut>from&&n<(force?6000:24000)){cut--;n+=c.log[cut].text.length}
+ while(cut>from&&c.log[cut]?.role!=='user')cut--;
+ if(cut<=from){if(force)toast('Пока нечего сжимать, история ещё короткая.');return}
+ packing=true;const mark=c.log[cut-1],facts=c.facts.slice();if(force)toast('Сжимаю старые события…',20000);
+ try{const r=await gen({mode:'j',system:'Ты летописец ролевой кампании. Обнови краткую память: соедини старую память, факты и новые события. Сохрани имена, обещания, долги, тайны, раны, отношения, места, решения игрока и их последствия, незакрытые нити. Выкинь описания и повторы. Ничего не придумывай. До 900 слов, на русском, короткими пунктами по темам. Только текст памяти.',
+  contents:[{role:'user',parts:[{text:`СТАРАЯ ПАМЯТЬ:\n${c.memory||'пусто'}\n\nФАКТЫ:\n${facts.join('\n')}\n\nНОВЫЕ СОБЫТИЯ:\n${c.log.slice(from,cut).map(e=>(e.role==='gm'?'Мастер: ':'Игрок: ')+e.text+checkLine(e.check)).join('\n\n')}`}]}]});
+  if(!r.cut&&c.sumTo===from&&c.log[cut-1]===mark){c.memory=r.text.trim();c.facts=c.facts.filter(f=>!facts.includes(f));c.sumTo=cut;await save(c);if(force)toast('Готово, память обновлена.')}
+ }catch(x){if(force)fail(x)}finally{packing=false}}
+
+/* ---------- экраны ---------- */
+let view='home',W=null;
+function go(v,o={}){view=v;if(dlg.open)dlg.close();({home:drawHome,settings:drawSettings,wizard:drawWizard,editor:drawEditor,game:drawGame})[v](o)}
+const md=t=>esc(t).split(/\n\s*\n|\n(?=[—–-]\s)/).map(p=>`<p>${p.replace(/^#{1,4}\s+(.+)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/(^|[\s(«])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/\n/g,'<br>')}</p>`).join('');
+const bar=(t,back,right='')=>`<header>${back?ic('back',back,'Назад'):''}<h1>${esc(t)}</h1>${right}</header>`;
+
+function drawHome(){
+ const L=[...cache.values()].sort((a,b)=>b.updated-a.updated);
+ app.innerHTML=bar('Твой ход','',ic('gear','settings','Настройки'))+`<main>${set.key?'':`<div class="card full"><b>Подключи Gemini</b><span>Нужен бесплатный ключ из Google AI Studio. Он останется только в этом браузере.</span><button class="btn p" data-act="settings">Добавить ключ</button></div>`}
+ ${L.length?L.map(c=>`<button class="card" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.title||'Без названия')}</b><span>${esc(c.log.filter(e=>e.role==='gm').at(-1)?.text||c.genre||'Ещё не начата')}</span></button>`).join(''):'<p class="big" style="margin-top:28px">Здесь появятся твои кампании</p><p class="mute">Придумай мир сам, обсуди его с нейронкой или вставь готовый промпт.</p>'}
+ <button class="btn ${set.key?'p':''}" data-act="new" style="margin-top:20px">Новая кампания</button><button class="btn" data-act="import">Загрузить из файла</button></main>`}
+
+function drawSettings(){
+ const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-act="setv" data-k="${k}" data-v="${v}" class="${String(set[k])===String(v)?'on':''}" aria-pressed="${String(set[k])===String(v)}">${n}</button>`).join('')}</div>`;
+ app.innerHTML=bar('Настройки','home')+`<main>
+ <label for="key">Ключ Gemini<small>Создай на <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и вставь сюда. Хранится в этом браузере, уходит только в Google.</small></label>
+ <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${set.key?'Ключ сохранён, вставь новый для замены':'Вставь ключ'}">
+ <button class="btn p" data-act="savekey">Проверить и сохранить</button>${set.key?'<button class="btn d" data-act="delkey">Удалить ключ с телефона</button>':''}
+ <label>Размер текста</label>${seg('fs',[[16,'Мелкий'],[18,'Средний'],[20,'Крупный'],[23,'Огромный']])}
+ <label>Тема</label>${seg('theme',[['pine','Лес'],['black','Чёрная'],['paper','Светлая']])}
+ <label>Насколько долго мастер думает<small>Дольше думает: умнее сцена, но дольше ждать.</small></label>${seg('think',[['LOW','Быстро'],['MEDIUM','Средне'],['HIGH','Долго']])}
+ <label>Осталось запросов сегодня<small>Счёт ведётся только на этом устройстве. Обновление в ${resetAt()}.</small></label>
+ ${MODELS.map(m=>`<div class="kv"><span>${m.n}</span><span>${m.off?'нет в твоём ключе':left(m)+' из '+m.lim}</span></div>`).join('')}
+ <label>Сохранения<small>Кампании лежат только на этом телефоне. Иногда делай копию.</small></label>
+ <button class="btn" data-act="exportall">Сохранить копию всех кампаний</button><button class="btn" data-act="import">Загрузить из файла</button></main>`}
+
+const GENRES=['Исекай','Тёмное фэнтези','Сянься','Уся','Киберпанк-нуар','Шпионский триллер','Хоррор','Постапокалипсис','Самураи','Школа и суперсилы','Космос','Детектив'];
+function drawWizard(){
+ W=W||{idea:'',g:[],ideas:null};
+ app.innerHTML=bar('Новая кампания','home')+`<main><p class="big">О чём сыграем?</p>
+ <textarea id="idea" aria-label="Идея кампании" placeholder="Например: изгнанный ученик находит меч, который помнит прошлых хозяев. Можно оставить пустым.">${esc(W.idea)}</textarea>
+ <div class="chips">${GENRES.map(g=>`<button class="chip ${W.g.includes(g)?'on':''}" data-act="genre" data-v="${g}" aria-pressed="${W.g.includes(g)}">${g}</button>`).join('')}</div>
+ <button class="btn p" data-act="ideas">${W.ideas?'Ещё три идеи':'Предложить три идеи'}</button><button class="btn" data-act="build">Сразу собрать кампанию</button>
+ <div id="ideas">${(W.ideas||[]).map((x,i)=>`<button class="card full" data-act="pick" data-i="${i}"><b>${esc(x.title)}</b><span>${esc(x.hook)}</span></button>`).join('')}</div>
+ <p class="mute" style="margin:26px 0 0">Без помощи нейронки</p><button class="btn" data-act="manual">Заполнить самому</button><button class="btn" data-act="paste">Вставить свой промпт или сейв</button></main>`}
+const DRAFT=`Ответь JSON: {"title":"название","genre":"жанр и тон","world":"мир: место, как всё устроено, силы и конфликты, цена магии или технологий, 150–250 слов","hero":"имя, кто он, чего хочет, слабости, 80–130 слов","opening":"с чего начинается первая сцена, 2–4 предложения","rules":"5–8 правил для мастера именно под эту кампанию, каждое с новой строки","state":{"place":"","time":"","condition":"","stats":{"Здоровье":"20/20"},"skills":[],"inventory":[],"npcs":[{"name":"","note":""}],"quests":[{"name":"","status":""}]}}`;
+const TASTE='Ты придумываешь кампании для текстовой ролевой игры на русском. Избегай штампов и избранных героев. Герой слабый, но с крючком. Конкретные имена, места, конфликты. У любой силы есть цена и потолок. Мир оригинальный, если игрок не просит иного.';
+const wish=()=>`Жанры: ${W.g.join(', ')||'на твой вкус'}\nИдея игрока: ${W.idea||'нет, придумай сам'}`;
+async function work(label,f){if(busy)return;const ac=new AbortController();busy={ac};sheet(`<h2>${esc(label)}</h2><p class="wait">Обычно это занимает до минуты.</p><button class="btn" data-act="abort">Отменить</button>`);
+ try{const r=await f(ac.signal);busy=null;dlg.close();return r}catch(x){busy=null;dlg.close();fail(x)}}
+async function build(extra=''){const d=await work('Собираю мир и героя',s=>askJSON({mode:'q',signal:s,system:TASTE+' '+DRAFT,contents:[{role:'user',parts:[{text:wish()+extra}]}]}));if(d){W.d=normDraft(d);W.id=null;go('editor')}}
+
+const F=[['title','Название',1],['genre','Жанр и тон',1],['world','Мир',8],['hero','Герой',6],['opening','Первая сцена',4],['rules','Правила для мастера',8]];
+function drawEditor(){const c=W.id?cache.get(W.id):null,d=W.d,o=W.o=W.o||(c?{len:c.len,hard:c.hard,dice:c.dice,opts:c.opts}:{len:'m',hard:'n',dice:true,opts:true});
+ const seg=(k,a)=>`<div class="seg">${a.map(([v,n])=>`<button data-act="opt" data-k="${k}" data-v="${v}" class="${String(o[k])===String(v)?'on':''}" aria-pressed="${String(o[k])===String(v)}">${n}</button>`).join('')}</div>`;
+ app.innerHTML=bar(c?'Мир и правила':'Черновик кампании','edback')+`<main>
+ <div class="card full" style="margin-top:4px"><b>Поправить с нейронкой</b><textarea id="fix" aria-label="Что поправить" style="min-height:60px;background:var(--bg)" placeholder="Например: сделай мрачнее, а героя зови Рэн"></textarea><button class="btn" data-act="fixall">Переделать</button></div>
+ ${F.map(([k,n,r])=>`<div class="lh"><label for="f_${k}">${n}</label>${r>1?`<button data-act="fixone" data-k="${k}">${d[k]?'Другой вариант':'Придумать'}</button>`:''}</div>${r>1?`<textarea id="f_${k}" rows="${r}">${esc(d[k])}</textarea>`:`<input id="f_${k}" value="${esc(d[k])}">`}`).join('')}
+ <label>Сложность</label>${seg('hard',[['e','Мягкая'],['n','Честная'],['h','Жестокая']])}
+ <label>Длина ответов</label>${seg('len',[['s','Коротко'],['m','Средне'],['l','Подробно']])}
+ <label>Броски кубика<small>Сложность назначает нейронка до броска, сам бросок делает телефон.</small></label>${seg('dice',[[true,'Включены'],[false,'Без бросков']])}
+ <label>Варианты действий<small>Подсказки под сценой. Свой ход можно писать всегда.</small></label>${seg('opts',[[true,'Показывать'],[false,'Не нужны']])}
+ <button class="btn p" data-act="edsave" style="margin-top:24px">${c?'Сохранить':'Начать игру'}</button></main>`}
+const grab=()=>{for(const[k]of F){const e=$('#f_'+k);if(e)W.d[k]=e.value.trim()}};
+async function fixDraft(text,only){grab();const d=await work('Переделываю',s=>askJSON({mode:'q',signal:s,system:TASTE+(only?` Верни JSON только с одним полем: {"${only}":"новый текст"}. Остальное не меняй, новое должно сочетаться.`:' Внеси в черновик правку игрока, остальное сохрани дословно. '+DRAFT),contents:[{role:'user',parts:[{text:`Черновик:\n${JSON.stringify(W.d)}\n\n${text}`}]}]}));
+ if(d){if(only)d[only]&&(W.d[only]=Array.isArray(d[only])?d[only].map(str).join('\n'):str(d[only]));else{if(W.id)delete d.state;W.d=normDraft(d,W.d)}const y=$('main')?.scrollTop;drawEditor();if(only)$('main').scrollTop=y}}
+
+/* ---------- игра ---------- */
+let shown=40;
+const rollHTML=k=>k?`<span class="roll">${esc(k.skill)}: d20 <b>${k.d}</b>${k.mod?(k.mod>0?' + ':' − ')+Math.abs(k.mod)+' = <b>'+(k.d+k.mod)+'</b>':''} против ${k.dc}. <span class="${k.ok?'g':'r'}">${esc(k.out)}</span></span>`:'';
+const modeText=()=>set.mode==='q'?`Качество · ${leftT('q')}`:`Экономия · ${leftT('e')}`;
+const drawMode=()=>{const m=$('.mode');if(m)m.textContent=modeText()};
+function drawGame(scroll){const c=cur,my=busy?.c===c,L=c.log,start=Math.max(0,L.length-shown),y=$('#story')?.scrollTop;
+ const lastGm=!my&&L.at(-1)?.role==='gm';
+ app.innerHTML=bar(c.title||'Без названия','home',ic('hero','state','Герой и мир')+ic('more','menu','Меню'))+`<main id="story">
+ ${start?'<button class="btn" data-act="older" style="margin-bottom:16px">Показать раньше</button>':''}
+ ${L.slice(start).map((e,i)=>e.role==='gm'?`<div class="gm" ${start+i===L.length-1?'id="last"':''}>${md(e.text)}${e.cut?'<p class="note">Ответ оборвался. Можно нажать «Переписать».</p>':''}</div>`:e.hidden?'':`<div class="you">${esc(e.text)}${rollHTML(e.check)}</div>`).join('')}
+ ${my?`<div class="gm" id="live" aria-live="off">${busy.text?md(busy.text):`<p class="wait">${esc(busy.stage)}</p>`}</div>`:''}
+ ${!L.length&&!my?'<p class="mute">Мир готов. Осталось открыть первую сцену.</p><button class="btn p" data-act="begin">Начать первую сцену</button>':''}
+ ${lastGm&&c.choices.length?`<div class="chips">${c.choices.map((x,i)=>`<button class="chip" data-act="choice" data-i="${i}">${esc(x)}</button>`).join('')}</div>`:''}</main>
+ <footer><div class="bar"><button class="mode" data-act="mode" aria-label="Сменить режим моделей">${modeText()}</button>${lastGm?'<button data-act="again">Переписать</button><button data-act="undo">Отменить ход</button>':''}</div>
+ <div class="send"><textarea id="say" rows="1" aria-label="Твой ход" placeholder="Что делаешь?" ${L.length?'':'disabled'}>${esc(my?'':ls.get('draft_'+c.id,''))}</textarea>${my?ic('stop','abort','Остановить','go'):ic('go','send','Отправить ход','go')}</div></footer>`;
+ grow();const s=$('#story');
+ if(scroll==='new')s.scrollTop=y??0;else if(typeof scroll==='number')s.scrollTop=s.scrollHeight-scroll;else s.scrollTop=s.scrollHeight}
+function grow(){const t=$('#say');if(t){t.style.height='auto';t.style.height=Math.max(48,t.scrollHeight+2)+'px'}}
+
+/* ---------- окна ---------- */
+function sheet(h){dlg.innerHTML=`<div class="sheet">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+let onYes;function confirmBox(t,m,yes,f){onYes=f;sheet(`<h2>${esc(t)}</h2><p>${esc(m)}</p><button class="btn d" data-act="yes">${esc(yes)}</button><button class="btn" data-act="close">Не надо</button>`)}
+const ST=[['skills','Навыки'],['inventory','Инвентарь'],['npcs','Люди','note'],['quests','Дела','status']];
+function drawState(){const s=cur.state,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ sheet(`<h2>${esc(cur.title||'Герой и мир')}</h2>${[['Место',s.place],['Время',s.time],['Состояние',s.condition],...Object.entries(s.stats)].filter(x=>x[1]!=='').map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}
+ ${ST.map(([k,n,f])=>s[k].length?`<h3>${n}</h3>`+ul(s[k].map(x=>f?`<b>${esc(x.name)}</b>${x[f]?': '+esc(x[f]):''}`:esc(x))):'').join('')}
+ <h3>Герой</h3><p>${esc(cur.hero).replace(/\n/g,'<br>')||'Не описан'}</p>
+ <button class="btn" data-act="stedit">Исправить вручную</button><button class="btn" data-act="close">Закрыть</button>`)}
+function editState(){const s=cur.state,ta=(id,n,v,h='')=>`<label for="s_${id}">${n}${h?`<small>${h}</small>`:''}</label><textarea id="s_${id}" rows="3">${esc(v)}</textarea>`;
+ sheet(`<h2>Исправить</h2>${[['place','Место'],['time','Время'],['condition','Состояние']].map(([k,n])=>`<label for="s_${k}">${n}</label><input id="s_${k}" value="${esc(s[k])}">`).join('')}
+ ${ta('stats','Характеристики',Object.entries(s.stats).map(x=>x.join(': ')).join('\n'),'По одной на строку, например «Здоровье: 14/20»')}
+ ${ST.map(([k,n,f])=>ta(k,n,s[k].map(x=>f?x.name+(x[f]?': '+x[f]:''):x).join('\n'),f?'По одному на строку, «Имя: заметка»':'По одному на строку')).join('')}
+ <button class="btn p" data-act="stsave">Сохранить</button><button class="btn" data-act="close">Отмена</button>`)}
+function readState(){const v=k=>$('#s_'+k).value.trim(),ln=k=>v(k).split('\n').map(x=>x.trim()).filter(Boolean),pr=(k,f)=>ln(k).map(x=>{const i=x.indexOf(':');return i<0?{name:x,[f]:''}:{name:x.slice(0,i).trim(),[f]:x.slice(i+1).trim()}});
+ return{place:v('place'),time:v('time'),condition:v('condition'),stats:Object.fromEntries(pr('stats','v').map(x=>[x.name,x.v])),skills:ln('skills'),inventory:ln('inventory'),npcs:pr('npcs','note'),quests:pr('quests','status')}}
+const pub=c=>{const o=clone(c);o.log.forEach(e=>delete e.prev);return o};
+async function giveFile(name,data){const f=new File([JSON.stringify(data)],name,{type:'application/json'});
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const fname=t=>(t||'kampaniya').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,50)||'kampaniya';
+
+/* ---------- действия ---------- */
+const A={
+ home(){W=null;go('home')},settings(){go('settings')},close(){dlg.close()},
+ yes(){const f=onYes;dlg.close();f?.()},
+ new(){W=null;if(!set.key)toast('Без ключа можно заполнить кампанию вручную, но играть не выйдет.');go('wizard')},
+ open(b){cur=cache.get(b.dataset.id);shown=40;go('game')},
+ import(){$('#file').click()},
+ async savekey(b){const k=$('#key').value.trim();if(!k)return toast('Вставь ключ в поле.');b.disabled=true;b.textContent='Проверяю…';
+  try{await checkKey(k);set.key=k;saveSet();navigator.storage?.persist?.().catch(()=>{});toast('Ключ работает, можно играть.');go(cache.size?'settings':'home')}catch(x){fail(x);b.disabled=false;b.textContent='Проверить и сохранить'}},
+ delkey(){confirmBox('Удалить ключ?','Кампании останутся, но играть без ключа нельзя.','Удалить',()=>{set.key='';saveSet();drawSettings()})},
+ setv(b){const k=b.dataset.k;set[k]=k==='fs'?+b.dataset.v:b.dataset.v;saveSet();applySet();const y=$('main').scrollTop,kv=$('#key').value;drawSettings();$('#key').value=kv;$('main').scrollTop=y},
+ exportall(){if(!cache.size)return toast('Пока нечего сохранять.');giveFile('tvoy-hod-kopiya.json',{app:'tvoy-hod',campaigns:[...cache.values()].map(pub)})},
+ genre(b){W.idea=$('#idea').value;const g=b.dataset.v,i=W.g.indexOf(g);i<0?W.g.push(g):W.g.splice(i,1);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)},
+ async ideas(){W.idea=$('#idea').value.trim();const old=(W.ideas||[]).map(x=>x.title).join(', ');
+  const r=await work('Придумываю идеи',s=>askJSON({mode:'j',signal:s,system:TASTE+' Предложи 3 непохожие идеи кампании. Ответь JSON: {"ideas":[{"title":"","hook":"герой, мир и конфликт, 2–3 предложения"}]}',contents:[{role:'user',parts:[{text:wish()+(old?'\nУже было, не повторяй: '+old:'')}]}]}));
+  if(r){W.ideas=(Array.isArray(r)?r:r.ideas||[]).map(x=>({title:str(x?.title),hook:str(x?.hook)})).filter(x=>x.title).slice(0,3);drawWizard();$('#ideas').scrollIntoView({block:'start'})}},
+ build(){W.idea=$('#idea').value.trim();build()},
+ pick(b){W.idea=$('#idea').value.trim();const x=W.ideas[b.dataset.i];build(`\nВыбранная идея, разверни её: ${x.title}. ${x.hook}`)},
+ manual(){W={...(W||{}),d:blank(),id:null,o:null};go('editor')},
+ paste(){W.idea=$('#idea').value;sheet(`<h2>Свой промпт или сейв</h2><p class="mute">Текст целиком попадёт в правила мастера, а нейронка разложит из него мир, героя и состояние.</p><textarea id="src" aria-label="Промпт или сейв" rows="9"></textarea><button class="btn p" data-act="pastego">Разобрать</button><button class="btn" data-act="close">Отмена</button>`)},
+ async pastego(){const t=$('#src').value.trim();if(!t)return toast('Вставь текст.');
+  const d=await work('Разбираю текст',s=>askJSON({mode:'q',signal:s,system:'Разложи текст игрока в карточку кампании. Ничего не придумывай сверх текста: чего нет, оставь пустым. В opening напиши, с какого момента продолжать. '+DRAFT,contents:[{role:'user',parts:[{text:t}]}]}));
+  if(d){W.d=normDraft(d);W.d.rules=t;W.id=null;go('editor')}},
+ edback(){grab();if(W.id){W=null;go('game')}else{W.o=null;confirmBox('Выйти из черновика?','Он ещё не сохранён и пропадёт.','Выйти',()=>go('wizard'))}},
+ opt(b){grab();const v=b.dataset.v;W.o[b.dataset.k]=v==='true'?true:v==='false'?false:v;const y=$('main').scrollTop,f=$('#fix').value;drawEditor();$('#fix').value=f;$('main').scrollTop=y},
+ fixall(){const t=$('#fix').value.trim();if(!t)return toast('Напиши, что поправить.');fixDraft('Правка игрока: '+t)},
+ fixone(b){fixDraft(`Напиши ${W.d[b.dataset.k]?'другой вариант':'текст'} для поля ${b.dataset.k}.`,b.dataset.k)},
+ async edsave(){grab();if(!W.d.world&&!W.d.hero&&!W.d.rules)return toast('Опиши хотя бы мир или героя.');
+  if(W.id){const c=cache.get(W.id);for(const[k]of F)c[k]=W.d[k];Object.assign(c,W.o);await save(c);W=null;cur=c;go('game');return}
+  const c=newCamp(W.d);c.rules=W.d.rules;Object.assign(c,W.o);c.title=c.title||'Без названия';await save(c);cur=c;W=null;shown=40;go('game');A.begin()},
+ begin(){turn(cur,{hidden:true,text:`Начни игру. Первая сцена: ${cur.opening||'придумай сам по миру и герою'}. Коротко введи в обстановку и остановись там, где герою пора действовать. В JSON заполни стартовое состояние целиком.`})},
+ send(){const t=$('#say').value.trim();if(!t||busy)return;ls.set('draft_'+cur.id,t);turn(cur,{text:t})},
+ abort(){busy?.ac.abort()},
+ choice(b){const t=$('#say');t.value=cur.choices[b.dataset.i];ls.set('draft_'+cur.id,t.value);grow();t.focus()},
+ mode(){set.mode=set.mode==='q'?'e':'q';saveSet();drawMode();toast(set.mode==='q'?'Качество: сильные модели, их мало на день.':'Экономия: модели попроще, зато ходов много.')},
+ again(){if(!cur.log.at(-2)?.prev)return toast('Этот ход уже не переписать.');turn(cur,{again:true})},
+ async undo(){const u=cur.log.at(-2);if(!u?.prev)return toast('Дальше отменить нельзя.');cur.log=cur.log.slice(0,-2);Object.assign(cur,clone(u.prev));if(!u.hidden)ls.set('draft_'+cur.id,u.text);await save(cur);drawGame(true)},
+ older(){const s=$('#story'),b=s.scrollHeight-s.scrollTop;shown+=60;drawGame(b)},
+ state(){drawState()},stedit(){editState()},async stsave(){if(busy)return toast('Дождись конца хода.');cur.state=normState(readState());await save(cur);dlg.close();toast('Сохранено, мастер это учтёт.')},
+ menu(){sheet(`<h2>${esc(cur.title)}</h2><button class="row" data-act="editworld">Мир, правила и сложность</button><button class="row" data-act="mem">Память мастера</button><button class="row" data-act="exp">Сохранить кампанию в файл</button><button class="row" data-act="copy">Сделать копию кампании</button><button class="row" data-act="settings">Настройки и лимиты</button><button class="row" data-act="del" style="color:var(--bad)">Удалить кампанию</button><button class="btn" data-act="close">Закрыть</button>`)},
+ editworld(){if(busy)return toast('Дождись конца хода.');const d={};for(const[k]of F)d[k]=cur[k];d.state=clone(cur.state);W={d,id:cur.id,idea:'',g:[]};go('editor')},
+ mem(){sheet(`<h2>Память мастера</h2><p class="mute">Сюда уходят старые события, чтобы мастер их не забыл. Можно править.</p><label for="mm">Сводка</label><textarea id="mm" rows="9">${esc(cur.memory)}</textarea><label for="mf">Недавние факты<small>По одному на строку</small></label><textarea id="mf" rows="5">${esc(cur.facts.join('\n'))}</textarea><button class="btn p" data-act="memsave">Сохранить</button><button class="btn" data-act="pack">Сжать историю сейчас</button><button class="btn" data-act="close">Закрыть</button>`)},
+ async memsave(){if(busy||packing)return toast('Дождись конца хода.');cur.memory=$('#mm').value.trim();cur.facts=$('#mf').value.split('\n').map(x=>x.trim()).filter(Boolean);await save(cur);dlg.close();toast('Память обновлена.')},
+ pack(){if(busy)return toast('Дождись конца хода.');dlg.close();compress(cur,true)},
+ exp(){giveFile(fname(cur.title)+'.json',{app:'tvoy-hod',campaigns:[pub(cur)]});dlg.close()},
+ async copy(){if(busy)return toast('Дождись конца хода.');const c=clone(cur);c.id=uid();c.title+=' (копия)';await save(c);cur=c;go('game');toast('Это копия. Оригинал остался в списке.')},
+ del(){if(busy)return toast('Дождись конца хода.');const c=cur;confirmBox('Удалить кампанию?',`«${c.title}» пропадёт с телефона навсегда.`,'Удалить',async()=>{await drop(c.id);cur=null;go('home')})}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)Promise.resolve(A[b.dataset.act]?.(b)).catch(fail);else if(e.target===dlg&&!busy)dlg.close()});
+dlg.addEventListener('cancel',e=>{if(busy&&!busy.c)e.preventDefault()});
+document.addEventListener('input',e=>{if(e.target.id==='say'){grow();if(!busy)ls.set('draft_'+cur.id,e.target.value)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='say'&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();A.send()}});
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text()),L=(j.campaigns||[]).map(normCamp);if(!L.length)throw 0;for(const c of L)await save(c);toast(L.length===1?'Кампания загружена.':'Загружено кампаний: '+L.length+'.');go('home')}catch{toast('Это не файл сохранения из этой игры.')}});
+const vv=window.visualViewport;if(vv){const f=()=>{const kb=innerHeight-vv.height>120;document.documentElement.style.setProperty('--vh',kb?vv.height+'px':'100dvh');document.body.classList.toggle('kb',kb);if(kb)scrollTo(0,0)};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
+applySet();loadAll().then(()=>go('home')).catch(()=>{go('home');toast('Браузер не даёт сохранять данные. Выключи приватный режим.',8000)});
+</script>
+</body>
+</html>
